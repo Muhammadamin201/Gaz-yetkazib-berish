@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaz Ballon OneID tizimi - Mahalla gaz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animatsion fon */
+        .gas-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .gas-bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 8s infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: translateY(-100px) scale(1); opacity: 0; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .price-badge {
+            display: inline-block;
+            background: #ffd700;
+            color: #333;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-top: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .price-badge span {
+            color: #2c5364;
+            font-size: 0.7em;
+            display: block;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+        }
+
+        .card h2 {
+            color: #203a43;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #ffd700;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c5364;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.2);
+        }
+
+        button {
+            background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+            color: #333;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            margin-top: 20px;
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.3);
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 30px rgba(255, 215, 0, 0.4);
+        }
+
+        /* OneID card */
+        .oneid-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 20px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .oneid-card::before {
+            content: "ONE ID";
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            font-size: 5em;
+            opacity: 0.1;
+            font-weight: bold;
+            transform: rotate(15deg);
+        }
+
+        .oneid-number {
+            font-size: 3em;
+            font-weight: bold;
+            letter-spacing: 5px;
+        }
+
+        /* SMS simulyator */
+        .sms-container {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #ffd700;
+        }
+
+        .sms-message {
+            background: #2d2d2d;
+            color: #fff;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #ffd700;
+            position: relative;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .sms-time {
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .sms-icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        /* Navbat ro'yxati */
+        .queue-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 20px 0;
+        }
+
+        .queue-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .queue-item:hover {
+            border-color: #ffd700;
+            transform: translateX(10px);
+        }
+
+        .queue-item.warning {
+            background: #fff3cd;
+            border-color: #ffc107;
+        }
+
+        .queue-id {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5em;
+            margin-right: 15px;
+            color: #333;
+        }
+
+        .queue-info {
+            flex: 1;
+        }
+
+        .queue-name {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #333;
+        }
+
+        .queue-address {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .queue-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .status-waiting {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .status-ready {
+            background: #28a745;
+            color: white;
+        }
+
+        .status-expired {
+            background: #dc3545;
+            color: white;
+        }
+
+        .status-stored {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .timer {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .countdown {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffd700;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        /* Statistika */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        /* Mahalla kartalari */
+        .mahalla-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .mahalla-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mahalla-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .mahalla-card.active {
+            border: 3px solid #ffd700;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <!-- Animatsion gaz pufakchalari -->
+    <div class="gas-animation" id="gasAnimation"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏠 MAHALLA GAZ</h1>
+            <div class="subtitle">OneID tizimi orqali adolatli gaz taqsimoti</div>
+            <div class="price-badge">
+                32,000 SO'M <span>hamma mahallaga bir xil narx</span>
+            </div>
+        </div>
+
+        <!-- Statistika -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalUsers">0</div>
+                <div class="stat-label">Ro'yxatdan o'tgan</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="todayDelivery">0</div>
+                <div class="stat-label">Bugun yetkazish</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="storedBallons">0</div>
+                <div class="stat-label">Saqlandi</div>
+            </div>
+        </div>
+
+        <!-- Mahalla tanlash -->
+        <div class="mahalla-grid" id="mahallaGrid">
+            <!-- Dinamik to'ldiriladi -->
+        </div>
+
+        <div class="main-content">
+            <!-- Chap qism: Ro'yxatdan o'tish -->
+            <div class="card">
+                <h2>📝 OneID orqali ro'yxatdan o'tish</h2>
+                
+                <div class="oneid-card">
+                    <div>SIZNING ONE ID</div>
+                    <div class="oneid-number" id="generatedOneID">#45</div>
+                    <div style="font-size: 0.8em; margin-top: 10px;">Har bir uy uchun noyob ID</div>
+                </div>
+
+                <div class="form-group">
+                    <label>👤 Ism familiya</label>
+                    <input type="text" id="fullName" placeholder="Masalan: Qadamboyeva Oltinoy">
+                </div>
+
+                <div class="form-group">
+                    <label>📞 Telefon raqam</label>
+                    <input type="tel" id="phone" placeholder="+998 90 123 45 67">
+                </div>
+
+                <div class="form-group">
+                    <label>🏘️ Mahalla</label>
+                    <select id="mahalla">
+                        <option value="yangi hayot">Yangi hayot mahallasi</option>
+                        <option value="dustlik">Do'stlik mahallasi</option>
+                        <option value="navbahor">Navbahor mahallasi</option>
+                        <option value="paxtakor">Paxtakor mahallasi</option>
+                        <option value="guliston">Guliston mahallasi</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>🏠 Uy raqami</label>
+                    <input type="text" id="houseNumber" placeholder="Masalan: 15">
+                </div>
+
+                <div class="form-group">
+                    <label>🔢 Uyingizdagi OneID</label>
+                    <input type="text" id="userOneID" placeholder="Masalan: 45">
+                </div>
+
+                <button onclick="registerUser()">✅ Ro'yxatdan o'tish</button>
+
+                <!-- SMS simulyator -->
+                <div class="sms-container">
+                    <h3 style="color: #ffd700; margin-bottom: 15px;">📱 So'nggi SMS xabarlar</h3>
+                    <div id="smsMessages">
+                        <!-- SMS lar dinamik qo'shiladi -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- O'ng qism: Navbat holati -->
+            <div class="card">
+                <h2>⏳ Navbat holati</h2>
+
+                <!-- Sizning navbatingiz -->
+                <div class="oneid-card" style="background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%); color: #333;">
+                    <div>SIZNING NAVBATINGIZ</div>
+                    <div class="oneid-number" id="userQueuePosition">3</div>
+                    <div class="countdown" id="countdownTimer">30:00</div>
+                    <div id="queueStatus">Kutilmoqda</div>
+                </div>
+
+                <!-- Bugungi navbat ro'yxati -->
+                <h3 style="margin: 20px 0;">📋 Bugungi navbat (ID bo'yicha)</h3>
+                <div class="queue-list" id="queueList">
+                    <!-- Navbat dinamik qo'shiladi -->
+                </div>
+
+                <!-- Saqlangan ballonlar -->
+                <h3 style="margin: 20px 0;">📦 Saqlangan ballonlar</h3>
+                <div class="queue-list" id="storedList">
+                    <!-- Saqlanganlar dinamik qo'shiladi -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Barcha ro'yxat -->
+        <div class="card" style="margin-top: 30px;">
+            <h2>📋 Barcha aholi ro'yxati (OneID bo'yicha)</h2>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);">
+                            <th style="padding: 15px;">OneID</th>
+                            <th style="padding: 15px;">Ism familiya</th>
+                            <th style="padding: 15px;">Mahalla</th>
+                            <th style="padding: 15px;">Uy</th>
+                            <th style="padding: 15px;">Telefon</th>
+                            <th style="padding: 15px;">Navbat</th>
+                            <th style="padding: 15px;">Holat</th>
+                            <th style="padding: 15px;">Qolgan vaqt</th>
+                            <th style="padding: 15px;">Amal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTable">
+                        <!-- Dinamik to'ldiriladi -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Xabarnoma -->
+        <div id="notification" style="position: fixed; bottom: 20px; right: 20px; z-index: 1000;"></div>
+    </div>
+
+    <script>
+        // Ma'lumotlar
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let smsMessages = JSON.parse(localStorage.getItem('smsMessages')) || [];
+        let storedBallons = JSON.parse(localStorage.getItem('storedBallons')) || [];
+
+        // Mahalla ro'yxati
+        const mahallas = [
+            { name: 'Yangi hayot mahallasi', count: 0 },
+            { name: 'Do\'stlik mahallasi', count: 0 },
+            { name: 'Navbahor mahallasi', count: 0 },
+            { name: 'Paxtakor mahallasi', count: 0 },
+            { name: 'Guliston mahallasi', count: 0 }
+        ];
+
+        // Tasodifiy OneID generator
+        function generateOneID() {
+            return Math.floor(Math.random() * 100) + 1;
+        }
+
+        // Ro'yxatdan o'tish
+        function registerUser() {
+            const name = document.getElementById('fullName').value;
+            const phone = document.getElementById('phone').value;
+            const mahalla = document.getElementById('mahalla').value;
+            const houseNumber = document.getElementById('houseNumber').value;
+            const oneID = document.getElementById('userOneID').value;
+
+            if (!name || !phone || !mahalla || !houseNumber || !oneID) {
+                alert('Iltimos, barcha maydonlarni to\'ldiring!');
+                return;
+            }
+
+            // Tekshirish: bu OneID oldin ro'yxatdan o'tganmi?
+            const existingUser = users.find(u => u.oneID === oneID && u.mahalla === mahalla);
+            if (existingUser) {
+                alert('Bu OneID allaqachon ro\'yxatdan o\'tgan!');
+                return;
+            }
+
+            const user = {
+                id: Date.now(),
+                name: name,
+                phone: phone,
+                mahalla: mahalla,
+                houseNumber: houseNumber,
+                oneID: oneID,
+                queuePosition: users.length + 1,
+                status: 'waiting', // waiting, ready, expired, stored
+                registeredTime: new Date().toISOString(),
+                readyTime: null,
+                price: 32000
+            };
+
+            users.push(user);
+            localStorage.setItem('users', JSON.stringify(users));
+
+            // SMS yuborish
+            sendSMS(user, 'registration');
+
+            // Formani tozalash
+            document.getElementById('fullName').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('houseNumber').value = '';
+            document.getElementById('userOneID').value = '';
+
+            updateUI();
+            showNotification('✅ Muvaffaqiyatli ro\'yxatdan o\'tdingiz! OneID: ' + oneID);
+        }
+
+        // SMS yuborish
+        function sendSMS(user, type) {
+            let message = '';
+            
+            if (type === 'registration') {
+                message = `${user.name}! Siz muvaffaqiyatli ro'yxatdan o'tdingiz. OneID: ${user.oneID}`;
+            } else if (type === 'ready') {
+                message = `${user.name}! Sizning gaz balloningiz navbati keldi! OneID: ${user.oneID}. Iltimos, 30 daqiqa ichida kelib oling!`;
+            } else if (type === 'expired') {
+                message = `${user.name}! Sizning gaz balloningiz vaqti o'tdi. Ballon saqlashga olindi.`;
+            } else if (type === 'stored') {
+                message = `${user.name}! Sizning gaz balloningiz saqlanmoqda. Iltimos, tezroq kelib oling!`;
+            }
+
+            const sms = {
+                id: Date.now(),
+                to: user.phone,
+                toName: user.name,
+                toOneID: user.oneID,
+                message: message,
+                time: new Date().toLocaleString('uz-UZ'),
+                type: type
+            };
+
+            smsMessages.unshift(sms);
+            localStorage.setItem('smsMessages', JSON.stringify(smsMessages));
+
+            if (smsMessages.length > 20) {
+                smsMessages = smsMessages.slice(0, 20);
+            }
+        }
+
+        // Navbatni yangilash
+        function updateQueue() {
+            const now = new Date();
+            
+            users.forEach(user => {
+                if (user.status === 'waiting') {
+                    // Har bir foydalanuvchiga navbat kelganini tekshirish
+                    const registerTime = new Date(user.registeredTime);
+                    const hoursPassed = (now - registerTime) / (1000 * 60 * 60);
+                    
+                    // 24 soatdan keyin navbat keladi (haftada 1 marta)
+                    if (hoursPassed >= 24 && Math.random() > 0.5) {
+                        user.status = 'ready';
+                        user.readyTime = now.toISOString();
+                        sendSMS(user, 'ready');
+                    }
+                } else if (user.status === 'ready') {
+                    const readyTime = new Date(user.readyTime);
+                    const minutesPassed = (now - readyTime) / (1000 * 60);
+                    
+                    // 30 daqiqa vaqt beriladi
+                    if (minutesPassed >= 30) {
+                        user.status = 'expired';
+                        
+                        // Saqlashga o'tkazish
+                        storedBallons.push({
+                            oneID: user.oneID,
+                            name: user.name,
+                            mahalla: user.mahalla,
+                            storedTime: now.toISOString()
+                        });
+                        
+                        sendSMS(user, 'expired');
+                    }
+                }
+            });
+
+            localStorage.setItem('users', JSON.stringify(users));
+            localStorage.setItem('storedBallons', JSON.stringify(storedBallons));
+        }
+
+        // Ballonni olish
+        function takeBallon(oneID) {
+            const user = users.find(u => u.oneID === oneID);
+            if (user) {
+                user.status = 'taken';
+                user.takenTime = new Date().toISOString();
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                // Saqlanganlardan o'chirish
+                storedBallons = storedBallons.filter(b => b.oneID !== oneID);
+                localStorage.setItem('storedBallons', JSON.stringify(storedBallons));
+                
+                showNotification('✅ Ballon muvaffaqiyatli olindi!');
+                updateUI();
+            }
+        }
+
+        // UI yangilash
+        function updateUI() {
+            // Statistika
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('todayDelivery').textContent = users.filter(u => u.status === 'ready').length;
+            document.getElementById('storedBallons').textContent = storedBallons.length;
+
+            // Mahalla statistikasi
+            const mahallaGrid = document.getElementById('mahallaGrid');
+            mahallaGrid.innerHTML = '';
+            
+            mahallas.forEach(m => {
+                const count = users.filter(u => u.mahalla === m.name && u.status !== 'taken').length;
+                const card = document.createElement('div');
+                card.className = 'mahalla-card';
+                card.innerHTML = `
+                    <div>${m.name}</div>
+                    <div style="font-size: 2em; font-weight: bold;">${count}</div>
+                    <div>navbatda</div>
+                `;
+                mahallaGrid.appendChild(card);
+            });
+
+            // Navbat ro'yxati
+            const queueList = document.getElementById('queueList');
+            queueList.innerHTML = '';
+
+            const readyUsers = users.filter(u => u.status === 'ready').sort((a, b) => a.oneID - b.oneID);
+            readyUsers.forEach(user => {
+                const item = document.createElement('div');
+                item.className = 'queue-item warning';
+                
+                const readyTime = new Date(user.readyTime);
+                const now = new Date();
+                const minutesLeft = 30 - Math.floor((now - readyTime) / (1000 * 60));
+                
+                item.innerHTML = `
+                    <div class="queue-id">${user.oneID}</div>
+                    <div class="queue-info">
+                        <div class="queue-name">${user.name}</div>
+                        <div class="queue-address">${user.mahalla}, ${user.houseNumber}-uy</div>
+                    </div>
+                    <div class="queue-status status-ready">Tayyor</div>
+                    <div class="timer">${minutesLeft} daqiqa</div>
+                `;
+                queueList.appendChild(item);
+            });
+
+            // Saqlanganlar ro'yxati
+            const storedList = document.getElementById('storedList');
+            storedList.innerHTML = '';
+
+            storedBallons.forEach(ballon => {
+                const item = document.createElement('div');
+                item.className = 'queue-item';
+                item.innerHTML = `
+                    <div class="queue-id">${ballon.oneID}</div>
+                    <div class="queue-info">
+                        <div class="queue-name">${ballon.name}</div>
+                        <div class="queue-address">${ballon.mahalla}</div>
+                    </div>
+                    <div class="queue-status status-stored">Saqlangan</div>
+                    <button onclick="takeBallon('${ballon.oneID}')" style="padding: 5px 10px; font-size: 12px; width: auto;">📦 Olish</button>
+                `;
+                storedList.appendChild(item);
+            });
+
+            // SMS xabarlar
+            const smsDiv = document.getElementById('smsMessages');
+            smsDiv.innerHTML = '';
+            
+            smsMessages.slice(0, 5).forEach(sms => {
+                const div = document.createElement('div');
+                div.className = 'sms-message';
+                div.innerHTML = `
+                    <div style="display: flex; align-items: center;">
+                        <span class="sms-icon">📨</span>
+                        <div>
+                            <strong>${sms.toName} (OneID: ${sms.toOneID})</strong><br>
+                            ${sms.message}
+                            <div class="sms-time">${sms.time}</div>
+                        </div>
+                    </div>
+                `;
+                smsDiv.appendChild(div);
+            });
+
+            // Users table
+            const usersTable = document.getElementById('usersTable');
+            usersTable.innerHTML = '';
+
+            users.sort((a, b) => a.oneID - b.oneID).forEach(user => {
+                const statusClass = user.status === 'waiting' ? 'status-waiting' :
+                                   user.status === 'ready' ? 'status-ready' :
+                                   user.status === 'expired' ? 'status-expired' : '';
+                const statusText = user.status === 'waiting' ? 'Kutilmoqda' :
+                                  user.status === 'ready' ? 'Tayyor' :
+                                  user.status === 'expired' ? 'Vaqti o\'tgan' : 'Yechib olingan';
+
+                let timeLeft = '';
+                if (user.status === 'ready' && user.readyTime) {
+                    const readyTime = new Date(user.readyTime);
+                    const now = new Date();
+                    const minutesLeft = 30 - Math.floor((now - readyTime) / (1000 * 60));
+                    timeLeft = minutesLeft > 0 ? minutesLeft + ' daqiqa' : '0 daqiqa';
+                }
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td style="padding: 10px; border-bottom: 1px solid #ddd; font-weight: bold;">#${user.oneID}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #ddd;">${user.name}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #ddd;">${user.mahalla}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #ddd;">${user.houseNumber}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #ddd;">${user.phone}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #ddd;">${user.queuePosition}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #ddd;"><span class="queue-status ${statusClass}">${statusText}</span></td>
+                    <td style="padding: 10px; border-bottom: 1px solid #ddd;">${timeLeft}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #ddd;">
+                        ${user.status === 'ready' ? 
+                            `<button onclick="takeBallon('${user.oneID}')" style="padding: 5px 10px; background: #28a745;">✅ Olish</button>` : ''}
+                    </td>
+                `;
+                usersTable.appendChild(row);
+            });
+
+            // Countdown timer
+            const userQueuePosition = document.getElementById('userQueuePosition');
+            if (users.length > 0) {
+                const lastUser = users[users.length - 1];
+                userQueuePosition.textContent = lastUser.queuePosition;
+            }
+        }
+
+        // Notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.innerHTML = `
+                <div style="background: #ffd700; color: #333; padding: 15px 25px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); animation: slideIn 0.5s;">
+                    ${message}
+                </div>
+            `;
+            
+            setTimeout(() => {
+                notification.innerHTML = '';
+            }, 3000);
+        }
+
+        // Gas animation
+        function createGasBubbles() {
+            const container = document.getElementById('gasAnimation');
+            for (let i = 0; i < 20; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'gas-bubble';
+                bubble.style.width = Math.random() * 60 + 20 + 'px';
+                bubble.style.height = bubble.style.width;
+                bubble.style.left = Math.random() * 100 + '%';
+                bubble.style.animationDelay = Math.random() * 5 + 's';
+                bubble.style.animationDuration = Math.random() * 5 + 8 + 's';
+                container.appendChild(bubble);
+            }
+        }
+
+        // Har 1 daqiqada navbatni yangilash
+        setInterval(() => {
+            updateQueue();
+            updateUI();
+        }, 60000);
+
+        // Har 10 sekundda UI yangilash
+        setInterval(updateUI, 10000);
+
+        // Sahifa yuklanganda
+        document.addEventListener('DOMContentLoaded', () => {
+            createGasBubbles();
+            updateUI();
+            
+            // Birinchi OneID generatsiya
+            document.getElementById('generatedOneID').textContent = '#' + generateOneID();
+        });
+    </script>
+</body>
+</html>
